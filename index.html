@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Evaluación Técnica: Data Center & Conectividad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Evita selección de texto global */
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0b2b3b, #041c24);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+            overscroll-behavior: none; /* Previene pull-to-refresh */
+            touch-action: pan-y pinch-zoom; /* permite scroll vertical sin recarga */
+        }
+
+        /* contenedor principal expansivo */
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            background: rgba(248, 250, 252, 0.96);
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+        }
+
+        /* Bienvenida */
+        .welcome-screen {
+            max-width: 900px;
+            width: 90%;
+            margin: auto;
+            background: white;
+            border-radius: 2.5rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.4);
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .welcome-screen h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #1e6f9f, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-screen p {
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .btn-start {
+            background: #e67e22;
+            color: white;
+            font-weight: 800;
+            font-size: 1.3rem;
+            padding: 0.9rem 2rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+        }
+
+        .btn-start:hover {
+            background: #c55a0e;
+            transform: scale(1.02);
+        }
+
+        /* Área del quiz (inicialmente oculta) */
+        .quiz-area {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .quiz-header {
+            background: #1f2e3a;
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .question-counter {
+            background: #ff8c42;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            color: #2c1a0a;
+        }
+
+        .score-badge {
+            background: #2c6e3c;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            border-left: 12px solid #ff8c42;
+            transition: all 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0b2b3b;
+            margin-bottom: 1.8rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.2rem;
+            background: #f9fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        /* Estilo de alta visibilidad para opción SELECCIONADA (azul profundo) */
+        .option.selected-option {
+            background: #1e6f9f;
+            border-color: #0f4a6e;
+            box-shadow: 0 4px 12px rgba(30,111,159,0.3);
+        }
+        .option.selected-option label,
+        .option.selected-option strong {
+            color: white !important;
+        }
+        .option.selected-option input[type="radio"] {
+            border-color: white;
+            background: white;
+        }
+        .option.selected-option input[type="radio"]:checked {
+            background-color: white;
+            border-color: white;
+            box-shadow: inset 0 0 0 3px #1e6f9f;
+        }
+
+        .option:hover:not(.selected-option) {
+            background: #eef2ff;
+            border-color: #ffaa66;
+            transform: scale(1.01);
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 1.3rem;
+            height: 1.3rem;
+            border: 2px solid #e67e22;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            background-color: #e67e22;
+            border-color: #e67e22;
+            box-shadow: inset 0 0 0 3px white;
+        }
+        .option label {
+            flex: 1;
+            font-size: 0.96rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #1e2a3e;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.7rem 1.3rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #cbd5e1;
+            color: #1e293b;
+        }
+
+        .btn-primary {
+            background: #3a86ff;
+            color: white;
+        }
+        .btn-secondary {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-dark {
+            background: #2c3e66;
+            color: white;
+        }
+        .btn-success {
+            background: #2c6e3c;
+            color: white;
+        }
+        .btn-reset {
+            background: #8b5a2b;
+            color: white;
+        }
+        .btn-danger {
+            background: #b91c1c;
+            color: white;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .results-area {
+            margin-top: 1.5rem;
+            background: #fef9e6;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 2px solid #ffaa33;
+            display: none;
+        }
+        .result-summary {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .result-detail {
+            max-height: 350px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+        .result-item {
+            padding: 0.6rem;
+            border-bottom: 1px solid #ffd9a0;
+            display: flex;
+            gap: 0.8rem;
+            align-items: baseline;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 2rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 700px) {
+            .quiz-area { padding: 0.8rem; }
+            .question-text { font-size: 1rem; }
+            .option label { font-size: 0.85rem; }
+            .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <!-- PANTALLA DE BIENVENIDA -->
+    <div id="welcomeScreen" class="welcome-screen">
+        <h1>🏭 Data Center & Conectividad</h1>
+        <p>Evaluación sobre infraestructura crítica, redes, alta disponibilidad y arquitectura carrier-neutral.<br>
+        🔒 <strong>Modo seguro:</strong> navegación controlada, sin inspección, pantalla completa durante la prueba.<br>
+        📌 Selecciona una opción (resaltado en azul). Al finalizar, usa <strong>"Corrección"</strong> con contraseña.<br>
+        ✅ <strong>N preguntas aleatorias</strong> + opciones mezcladas en cada intento.</p>
+        <button id="startExamBtn" class="btn-start">🚀 COMENZAR EVALUACIÓN</button>
+    </div>
+
+    <!-- ÁREA PRINCIPAL DEL CUESTIONARIO (oculto inicial) -->
+    <div id="quizArea" class="quiz-area">
+        <div class="quiz-header">
+            <span class="question-counter" id="questionCounter">Pregunta 0 / 0</span>
+            <span class="score-badge" id="liveScore">📌 Sin respuestas</span>
+        </div>
+        <div id="questionContainer"></div>
+        <div class="nav-buttons">
+            <button id="prevBtn" class="btn btn-secondary">◀ Anterior</button>
+            <button id="nextBtn" class="btn btn-primary">Siguiente ▶</button>
+            <button id="correctionBtn" class="btn btn-dark">🔐 Corrección</button>
+            <button id="newTestBtn" class="btn btn-reset" style="display: none;">🔄 Nueva Prueba</button>
+        </div>
+        <div id="resultsPanel" class="results-area"></div>
+        <footer>⚡ Pantalla completa activa | No se muestra feedback hasta corrección</footer>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. BANCO GLOBAL DE PREGUNTAS (40 preguntas: 20 infraestructura + 20 conectividad)
+    // --------------------------------------------------------------
+    const BANK_RAW = [
+        // ==== PRIMER ARCHIVO: Infraestructura y Diagnóstico Data Centers ====
+        { text: "Durante una auditoría de rendimiento, se detectan micro-latencias intermitentes en la comunicación entre servidores situados en diferentes VLANs dentro del mismo chasis de switch. ¿Qué componente o tecnología debería inspeccionarse primero para garantizar una conmutación de baja latencia (sub-microsegundo)?",
+          options: ["El estado de las colas de prioridad QoS en Capa 2.", "La integridad de las tablas TCAM para el enrutamiento inter-VLAN por hardware.", "La configuración del protocolo LACP para la agregación de enlaces.", "La segmentación lógica de los dominios de broadcast en el estándar 802.1Q."],
+          correct: "b", explanation: "Correcta (b): El enrutamiento inter-VLAN mediante tablas TCAM en hardware evita latencia de routers externos, permitiendo conmutación cut-through de 0.5µs." },
+        { text: "Un administrador de red reporta errores de CRC recurrentes en un enlace de datos que corre paralelo a la acometida eléctrica principal dentro de un rack de 4 postes. ¿Cuál es la causa física más probable según los estándares de mejores prácticas?",
+          options: ["Incumplimiento de la certificación TIA-568 para el cableado Cat.6a.", "Incompatibilidad entre los rieles telescópicos y el flujo de aire.", "Violación de la regla de separación mínima de 20 cm para evitar EMI.", "Uso de un rack de 2 postes en lugar de un estándar EIA-310 de 42U."],
+          correct: "c", explanation: "Correcta (c): La regla de oro exige separación mínima de 20 cm entre cableado de red y eléctrico para evitar EMI." },
+        { text: "Se produce un corte de energía total en el edificio. Los servidores se apagan instantáneamente a pesar de tener un UPS de respaldo. Al revisar el log del UPS, este indica 'Modo Bypass activo'. ¿Por qué falló la protección?",
+          options: ["El UPS era de 'Doble Conversión' y tardó 10ms en transferir la carga.", "El sistema CRAC/CRAH no envió la señal de apagado ordenado.", "El UPS era de tipo 'Offline' o no aisló correctamente la carga de la red pública.", "La PDU inteligente bloqueó el encendido remoto de los servidores."],
+          correct: "c", explanation: "Correcta (c): Un UPS Offline o en bypass no garantiza continuidad; el de doble conversión tiene transferencia cero." },
+        { text: "En un entorno de alta densidad (>10 kW/rack), se observa un aumento crítico de temperatura en la parte superior del rack, aunque el aire acondicionado funciona al máximo. ¿Qué estrategia de diseño falta para mejorar la eficiencia (PUE <1.2)?",
+          options: ["Aumentar la velocidad de los ventiladores hot-swap de los servidores.", "Implementar una contención de pasillos (frío/caliente) para evitar la mezcla de aire.", "Cambiar todos los procesadores Xeon por arquitecturas de múltiples sockets.", "Instalar PDUs básicas en lugar de PDUs con sensores de corriente por fase."],
+          correct: "b", explanation: "Correcta (b): La contención de pasillos evita mezcla de aire caliente/frío, reduciendo puntos calientes y mejorando PUE." },
+        { text: "Un servidor de base de datos crítico sufre un reinicio inesperado. El log de hardware registra un 'Correctable ECC Memory Error' seguido de un 'Uncorrectable Error'. ¿Qué capacidad de la memoria falló en prevenir la caída?",
+          options: ["La arquitectura multichip del procesador EPYC.", "La función SECDED (Single Error Correction, Double Error Detection).", "El caché FBWC de la controladora de almacenamiento.", "El aislamiento de ejecución en el Sandboxing del firewall."],
+          correct: "b", explanation: "Correcta (b): ECC SECDED corrige errores de un bit, pero error de doble bit es no corregible y causa caída." },
+        { text: "Una SAN (Storage Area Network) está experimentando cuellos de botella en la escritura. Se propone cambiar de iSCSI a una solución de mayor rendimiento. Según la evolución de topologías, ¿cuál sería la ruta de actualización más lógica para una latencia sub-100µs?",
+          options: ["Migrar a discos internos SAS con 2M horas MTBF.", "Implementar cabinas externas JBOD conectadas por cableado Cat.7.", "Transicionar a una arquitectura NVMe All-Flash con conectividad Fibre Channel.", "Añadir supercondensadores a las controladoras DAS existentes."],
+          correct: "c", explanation: "Correcta (c): NVMe ofrece latencias sub-100µs y alto throughput, estándar en DC de alto rendimiento." },
+        { text: "Un analista de seguridad nota que el tráfico malicioso cifrado en el puerto 443 está evadiendo el firewall. ¿Qué característica técnica de un NGFW es indispensable activar para mitigar esto?",
+          options: ["Inspección profunda de paquetes (DPI) solo en el Header.", "Análisis de payload mediante inspección SSL/TLS (descifrado/recifrado).", "Configuración de un clúster Active/Passive para alta disponibilidad.", "Segmentación de red mediante VLANs 802.1Q."],
+          correct: "b", explanation: "Correcta (b): Los NGFW descifran e inspeccionan tráfico HTTPS para detectar amenazas ocultas." },
+        { text: "Se requiere conectar dos switches de núcleo en una arquitectura spine-leaf a una distancia de 2 kilómetros. ¿Qué combinación de transceptor y medio es la única técnicamente viable?",
+          options: ["SFP+ con Fibra Multimodo OM3.", "QSFP28 con Fibra Monomodo OS2.", "Módulos hot-pluggable con cableado Cat.8.", "Cross Connects con Fibra Multimodo OM4."],
+          correct: "b", explanation: "Correcta (b): Fibra monomodo OS2 cubre distancias kilométricas; multimodo limitada a ~300m." },
+        { text: "Al diseñar un Data Center Tier III, ¿cuál es el requisito mínimo para la distribución de energía en cada rack que garantice el mantenimiento concurrente?",
+          options: ["Una PDU básica conectada a un UPS offline.", "PDUs de alta densidad (>10kW) con conexiones trifásicas y redundancia.", "Una sola PDU inteligente con capacidad de reinicio remoto.", "Cableado de red Cat.6a certificado bajo TIA-568."],
+          correct: "b", explanation: "Correcta (b): Tier III/IV exige arquitectura N+1 con PDUs redundantes para mantenimiento sin interrupción." },
+        { text: "Durante un pico de tráfico, un switch de capa 3 empieza a descartar paquetes. Al revisar, se observa que el ancho de banda total no está saturado. ¿Qué otro factor de diseño de 'Las Arterias' podría estar causando el problema?",
+          options: ["El uso de transceptores SFP de solo 10 Gbps.", "Un tiempo de transferencia de UPS mayor a 0ms.", "Exceder el límite de 128 VLANs activas típicas en producción.", "Interferencia EMI por falta de separación de 20 cm."],
+          correct: "c", explanation: "Correcta (c): Superar capacidad de tabla de conmutación (128 VLANs activas) puede generar degradación." },
+        { text: "Se necesita reemplazar un ventilador en un servidor en producción sin apagar el equipo. ¿Qué característica de hardware de 'Grado Data Center' debe poseer el componente?",
+          options: ["Arquitectura de múltiples sockets.", "Memoria ECC con registro de errores.", "Capacidad Hot-swap (intercambio en caliente).", "Almacenamiento masivo tipo DAS."],
+          correct: "c", explanation: "Correcta (c): Ventiladores hot-swap permiten mantenimiento sin interrupción." },
+        { text: "Un administrador desea automatizar el reinicio físico de un servidor colgado que no responde a comandos por red (SSH/RDP). ¿Qué dispositivo de la infraestructura permite esto de forma remota?",
+          options: ["Un switch L3 con tablas TCAM.", "Una PDU inteligente (Switched).", "Un transceptor QSFP28.", "Un panel de parcheo de alta densidad."],
+          correct: "b", explanation: "Correcta (b): PDUs inteligentes permiten reinicio remoto individual de tomas." },
+        { text: "En una arquitectura de red moderna, se busca eliminar el 'cuello de botella' de los routers tradicionales que solo analizan el Header. ¿Qué solución técnica propone el material?",
+          options: ["Usar switches de Capa 2 con LACP.", "Implementar NGFW con inspección profunda (DPI) que abre el Payload.", "Cambiar a cableado de fibra óptica multimodo OM3.", "Utilizar UPS de doble conversión para estabilizar el voltaje."],
+          correct: "b", explanation: "Correcta (b): NGFW con DPI analiza payload, superando limitación de routers tradicionales." },
+        { text: "Se está planificando la consolidación física de un centro de datos. Si se dispone de un rack estándar de 42U, ¿cuál es la altura total disponible para equipos en milímetros?",
+          options: ["1000,50 mm.", "1866,90 mm.", "2100,00 mm.", "44,45 mm."],
+          correct: "b", explanation: "Correcta (b): 42U * 44,45 mm = 1866,9 mm." },
+        { text: "Una controladora de almacenamiento pierde energía repentinamente antes de escribir los datos en los discos. ¿Qué componente evita que los 'datos en vuelo' se pierdan permanentemente?",
+          options: ["Las unidades NVMe de baja latencia.", "El supercondensador del caché FBWC (Flash Backed Write Cache).", "El sistema de climatización CRAC.", "La segmentación por VLANs."],
+          correct: "b", explanation: "Correcta (b): FBWC con supercondensador protege datos en vuelo ante cortes." },
+        { text: "Para mejorar el rendimiento de la red en una arquitectura *spine-leaf*, se decide agrupar 4 carriles de 25 Gbps. ¿Qué estándar de transceptor se está describiendo?",
+          options: ["SFP+ de 10 Gbps.", "RJ-45 Cat.6a.", "QSFP28 de 100 Gbps.", "Fibra Monomodo OS2."],
+          correct: "c", explanation: "Correcta (c): QSFP28 combina 4 carriles de 25 Gbps para 100 Gbps." },
+        { text: "Un centro de datos reporta una disponibilidad de 'cinco nueves' (99.999%). Según la matriz de evolución, ¿cuál es el tiempo máximo de caída permitido al año para esta categoría?",
+          options: ["8.7 horas.", "Menos de 52 minutos.", "Cero minutos (disponibilidad absoluta).", "24 horas."],
+          correct: "b", explanation: "Correcta (b): 99.999% implica menos de 52 minutos de caída anual." },
+        { text: "¿Cuál es la principal ventaja técnica de utilizar un rack de 4 postes frente a uno de 2 postes en un entorno Enterprise?",
+          options: ["Mayor facilidad para el cableado doméstico Cat.6a.", "Soporte completo con rieles telescópicos para mantenimiento sin desmontaje.", "Reducción automática de la interferencia electromagnética (EMI).", "Capacidad nativa para alojar antenas Wi-Fi 7."],
+          correct: "b", explanation: "Correcta (b): Rack de 4 postes permite rieles telescópicos para mantenimiento de hardware pesado." },
+        { text: "En el diseño de 'El Sistema Inmune', se implementa un clúster de firewalls. Si el nodo primario falla y las sesiones de los usuarios se mantienen activas sin corte, ¿qué configuración se ha aplicado correctamente?",
+          options: ["Un firewall tradicional que solo escanea Headers.", "Un clúster Active/Passive con sesiones *stateful* sincronizadas.", "Una arquitectura de microsegmentación Zero Trust.", "Un sistema de Sandboxing para archivos sospechosos."],
+          correct: "b", explanation: "Correcta (b): HA con sesiones stateful sincronizadas evita corte." },
+        { text: "Se requiere instalar un servidor que combine una gran capacidad de almacenamiento local y múltiples GPUs para IA. ¿Qué factor de forma de rack es el más adecuado según el compromiso entre expansión y densidad?",
+          options: ["1U: Máxima densidad.", "2U: Equilibrio expansión/refrigeración.", "4U: Almacenamiento masivo y GPU.", "Blade / Hyperconvergente."],
+          correct: "c", explanation: "Correcta (c): 4U diseñado para GPUs y almacenamiento masivo con mejor refrigeración." },
+        // ==== SEGUNDO ARCHIVO: Arquitectura de Conectividad ====
+        { text: "Una empresa experimenta micro-cortes constantes en su servicio de internet que afectan aplicaciones críticas. ¿Cuál es la solución de Capa 1 que garantiza una migración de tráfico en milisegundos sin intervención manual?",
+          options: ["Implementar un conexión de Peering Privado.", "Contratar un servicio de Blended IP.", "Migrar toda la carga a una red SDN.", "Establecer un Cross Connect con un ISP principal."],
+          correct: "b", explanation: "Correcta (b): Blended IP agrega múltiples proveedores y migra tráfico dinámicamente." },
+        { text: "En el diseño de una Meet-Me Room (MMR), un técnico debe activar un servicio para un nuevo cliente corporativo. ¿Cuál es el procedimiento físico correcto para establecer la conexión?",
+          options: ["Conectar un cable de fibra directamente desde el rack del cliente al router del ISP exterior.", "Realizar un 'Cross Connect' uniendo el Panel del Cliente con el Panel del Operador.", "Configurar un túnel lógico mediante SDN entre el servidor del cliente y la nube pública.", "Interconectar dos paneles de operador para que el cliente elija la mejor ruta."],
+          correct: "b", explanation: "Correcta (b): La MMR utiliza Cross Connect físico entre paneles del cliente y operador." },
+        { text: "Un arquitecto TI busca reducir costes de salida a internet para una plataforma de streaming (CDN) sin comprometer la latencia. Según la matriz de decisión, ¿qué tecnología es la óptima?",
+          options: ["IP Transit por su acceso general a internet.", "Cloud Connect para asegurar el ancho de banda.", "Peering por su bajo coste y baja latencia para distribución de contenido.", "SDN por su capacidad de aprovisionamiento rápido."],
+          correct: "c", explanation: "Correcta (c): Peering ofrece bajo coste y baja latencia para CDN." },
+        { text: "¿Por qué se considera que un Cross Connect ofrece 'latencia cero' desde una perspectiva de arquitectura física?",
+          options: ["Porque utiliza protocolos de enrutamiento que eliminan los saltos de red.", "Porque es un cable físico de fibra o cobre que conecta dos puntos dentro del mismo edificio sin tocar la red pública.", "Porque la capa virtual SDN optimiza la ruta lógica en nanosegundos.", "Porque el Blended IP elimina la congestión de los ISP externos."],
+          correct: "b", explanation: "Correcta (b): Conexión directa intraedificio sin internet público → latencia nanosegundos." },
+        { text: "Una corporación requiere una arquitectura de nube híbrida con ancho de banda dedicado y latencia predecible para su base de datos. ¿Cuál es el estándar fundamental obligatorio?",
+          options: ["IP Transit con SLA de disponibilidad del 99.9%.", "Cloud Connect como atajo seguro a la nube.", "Redes definidas por software (SDN) para balanceo de carga.", "Peering público a través de un IXP."],
+          correct: "b", explanation: "Correcta (b): Cloud Connect proporciona conexión directa y dedicada a nubes." },
+        { text: "¿Cuál es la principal ventaja estratégica de un Data Center que opera bajo el modelo 'Carrier Neutral'?",
+          options: ["Garantiza que el Data Center sea el único proveedor de servicios de internet.", "Ofrece libertad total para conectar con decenas de redes en competencia, evitando el 'Vendor Lock-in'.", "Permite que el cliente gestione su propia infraestructura eléctrica sin intervención.", "Centraliza todas las conexiones en un solo panel de operador para simplificar el mantenimiento."],
+          correct: "b", explanation: "Correcta (b): Neutralidad permite múltiples proveedores, mejor precio y redundancia." },
+        { text: "Al analizar el 'Efecto de Red' (Network Effect) en un Data Center, ¿qué factor aumenta exponencialmente el valor estratégico de la ubicación?",
+          options: ["El tamaño total en metros cuadrados de la sala blanca.", "La capacidad de almacenamiento en Petabytes de los servidores locales.", "La inmensa densidad de redes (ISPs, nubes, CDNs) ya interconectadas.", "La velocidad de los procesadores en los racks de los clientes."],
+          correct: "c", explanation: "Correcta (c): Múltiples redes interconectadas aumentan el valor estratégico." },
+        { text: "Un sistema financiero requiere aislamiento total de sus transacciones B2B con un socio ubicado en el mismo Data Center. ¿Qué capa de conectividad debe priorizarse?",
+          options: ["Capa 1: Mundo Exterior.", "Capa 2: Neutralidad de Operador.", "Capa 3: Interconexión Interna y Privada.", "Capa Virtual: SDN."],
+          correct: "c", explanation: "Correcta (c): Capa 3 conexión interna privada, latencia mínima." },
+        { text: "En el contexto de IP Transit, ¿qué significa que sea la 'Autopista con Peaje'?",
+          options: ["Que el tráfico es gratuito pero el acceso al rack es cobrado.", "Que el Data Center contrata proveedores de gran escala y se paga por uso (Mbps o percentil 95).", "Que la latencia es fija independientemente del destino final.", "Que es un puente directo entre dos redes privadas."],
+          correct: "b", explanation: "Correcta (b): IP Transit paga por volumen, como autopista con peaje." },
+        { text: "Un cliente reporta que su conexión a la nube es inestable y vulnerable a ataques DDoS por internet. ¿Qué recomendación de la Capa 3 es la más adecuada?",
+          options: ["Cambiar a un ISP de tránsito con mayor ancho de banda.", "Implementar Cloud Connect para eliminar riesgos de exposición y ataques al evitar el internet público.", "Aumentar la densidad de racks para mejorar el efecto de red.", "Usar Peering público en un IXP para diversificar las rutas."],
+          correct: "b", explanation: "Correcta (b): Cloud Connect evita internet público → elimina ataques externos." },
+        { text: "Según la matriz de decisión, si un cliente prioriza la 'Seguridad Física/Total' por encima de la 'Automatización', ¿qué tecnología debería elegir?",
+          options: ["SDN.", "Peering.", "Cross Connect.", "IP Transit."],
+          correct: "c", explanation: "Correcta (c): Cross Connect ofrece seguridad física total." },
+        { text: "¿Cuál es el diagnóstico más probable si un cliente tiene acceso a internet pero no puede interconectarse con un proveedor específico presente en el edificio?",
+          options: ["Falla en la agregación de Blended IP.", "Ausencia de un Cross Connect activo en la MMR.", "Incompatibilidad con el protocolo SDN del Data Center.", "El Data Center no es Carrier Neutral."],
+          correct: "b", explanation: "Correcta (b): Se requiere Cross Connect físico en MMR." },
+        { text: "¿Qué variable de la Capa 1 es la más difícil de balancear con el 'Coste' y la 'Velocidad'?",
+          options: ["La densidad de racks.", "La Resiliencia.", "El número de paneles en la MMR.", "La distancia física a la nube."],
+          correct: "b", explanation: "Correcta (b): Resiliencia difícil de balancear con coste y velocidad." },
+        { text: "En una arquitectura SDN, ¿cómo se comunican los distintos nodos ubicados en ciudades diferentes?",
+          options: ["Mediante cables de fibra óptica dedicados de punto a punto instalados por el cliente.", "Actúan y se comunican lógicamente como si estuvieran ubicados físicamente en el mismo edificio.", "Exclusivamente a través de IP Transit de baja latencia.", "Utilizando el panel de operador de la MMR de forma remota."],
+          correct: "b", explanation: "Correcta (b): SDN simula proximidad lógica." },
+        { text: "Un Data Center tradicional (obsoleto) se diferencia de uno moderno principalmente porque el antiguo se veía como:",
+          options: ["Un ecosistema de comunicaciones altamente eficiente.", "Un simple almacén de servidores con acceso a internet básico.", "Un nodo de interconexión privada para nubes híbridas.", "Un mercado abierto de operadores compitiendo en la MMR."],
+          correct: "b", explanation: "Correcta (b): Paradigma antiguo: almacén pasivo." },
+        { text: "¿Qué tecnología de conectividad ofrece una latencia 'Configurable' y seguridad 'Virtual' según la matriz de arquitectura?",
+          options: ["Cloud Connect.", "Blended IP.", "SDN.", "Cross Connect."],
+          correct: "c", explanation: "Correcta (c): SDN latencia configurable y seguridad virtual." },
+        { text: "El término 'Santuario de Baja Latencia' se refiere a la Capa 3 porque:",
+          options: ["Es donde se filtran los ataques de internet mediante firewalls físicos.", "Las conexiones son internas, privadas y medidas en fracciones de nanosegundos.", "Los operadores de telecomunicaciones ofrecen sus mejores precios allí.", "Es la capa donde se gestiona el tráfico de salida a internet global."],
+          correct: "b", explanation: "Correcta (b): Conexiones internas dentro del DC, mínima latencia." },
+        { text: "Si un Data Center pierde su neutralidad de operador (Carrier Neutrality), ¿cuál es la consecuencia técnica inmediata para el cliente?",
+          options: ["Pérdida total de acceso a la nube pública.", "Obligación de usar la red del propietario del edificio (Vendor Lock-in).", "Mejora en la latencia de los Cross Connects por simplificación de rutas.", "Aumento automático del ancho de banda de IP Transit."],
+          correct: "b", explanation: "Correcta (b): Vendor lock-in, pierde competencia y redundancia." }
+    ];
+
+    const TOTAL_BANK = BANK_RAW.length;
+    const N = 10;     // número de preguntas por prueba
+
+    // Estado global
+    let currentQuestions = [];          // array de objetos {text, shuffledOptions, correctIndex, explanation}
+    let userSelections = [];            // array de índices (0..3) o -1 sin responder
+    let currentIndex = 0;
+    let quizActive = false;
+    let fullscreenActive = false;
+
+    // DOM elements
+    const welcomeDiv = document.getElementById('welcomeScreen');
+    const quizDiv = document.getElementById('quizArea');
+    const startBtn = document.getElementById('startExamBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const correctionBtn = document.getElementById('correctionBtn');
+    const newTestBtn = document.getElementById('newTestBtn');
+    const questionContainer = document.getElementById('questionContainer');
+    const questionCounterSpan = document.getElementById('questionCounter');
+    const liveScoreSpan = document.getElementById('liveScore');
+    const resultsPanel = document.getElementById('resultsPanel');
+
+    // Utilidades seguridad
+    function blockInspection() {
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.key === 'u') || (e.ctrlKey && e.key === 's') || (e.ctrlKey && e.key === 'p')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('copy', e => e.preventDefault());
+        document.addEventListener('cut', e => e.preventDefault());
+        document.addEventListener('paste', e => e.preventDefault());
+        document.addEventListener('dragstart', e => e.preventDefault());
+        window.addEventListener('beforeunload', function (e) {
+            if (quizActive) {
+                e.preventDefault();
+                e.returnValue = '¿Estás seguro? Se perderá el progreso de la evaluación.';
+            }
+        });
+        history.pushState(null, null, location.href);
+        window.addEventListener('popstate', function() {
+            if (quizActive) {
+                alert("⚠️ No puedes volver atrás durante la evaluación.");
+                history.pushState(null, null, location.href);
+            }
+        });
+    }
+
+    // Shuffle Fisher-Yates
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Generar nuevo test aleatorio: N preguntas, opciones mezcladas
+    function generateRandomTest() {
+        const shuffledBank = shuffleArray([...BANK_RAW]);
+        const selectedRaw = shuffledBank.slice(0, N);
+        const test = [];
+        for (const raw of selectedRaw) {
+            const originalOptions = [...raw.options];
+            const correctText = originalOptions[raw.correct.charCodeAt(0) - 97]; // 'a'->0 index
+            const shuffledOps = shuffleArray([...originalOptions]);
+            const newCorrectIdx = shuffledOps.findIndex(opt => opt === correctText);
+            test.push({
+                text: raw.text,
+                shuffledOptions: shuffledOps,
+                correctIndex: newCorrectIdx,
+                explanation: raw.explanation
+            });
+        }
+        return test;
+    }
+
+    function resetQuizState(newQuestions) {
+        currentQuestions = newQuestions;
+        userSelections = new Array(N).fill(-1);
+        currentIndex = 0;
+        resultsPanel.style.display = 'none';
+        newTestBtn.style.display = 'none';
+        renderCurrentQuestion();
+        updateStats();
+    }
+
+    function updateStats() {
+        const answered = userSelections.filter(s => s !== -1).length;
+        liveScoreSpan.textContent = `📝 Respondidas: ${answered} / ${N}`;
+        questionCounterSpan.textContent = `Pregunta ${currentIndex+1} / ${N}`;
+    }
+
+    function renderCurrentQuestion() {
+        if (!currentQuestions.length) return;
+        const q = currentQuestions[currentIndex];
+        const selectedIdx = userSelections[currentIndex];
+        let optionsHtml = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        q.shuffledOptions.forEach((opt, idx) => {
+            const isSelected = (selectedIdx === idx);
+            const selectedClass = isSelected ? 'selected-option' : '';
+            optionsHtml += `
+                <div class="option ${selectedClass}" data-opt-index="${idx}">
+                    <input type="radio" name="question" value="${idx}" id="opt_${idx}" ${isSelected ? 'checked' : ''}>
+                    <label for="opt_${idx}"><strong>${letters[idx]})</strong> ${opt}</label>
+                </div>
+            `;
+        });
+        const html = `
+            <div class="question-card">
+                <div class="question-text">${q.text}</div>
+                <div class="options" id="dynamicOptions">
+                    ${optionsHtml}
+                </div>
+            </div>
+        `;
+        questionContainer.innerHTML = html;
+
+        // Asignar eventos a las opciones
+        const optionDivs = document.querySelectorAll('.option');
+        optionDivs.forEach(div => {
+            const radio = div.querySelector('input');
+            const idx = parseInt(div.getAttribute('data-opt-index'));
+            div.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    if (radio && !radio.checked) {
+                        radio.checked = true;
+                        userSelections[currentIndex] = idx;
+                        updateStats();
+                        renderCurrentQuestion(); // refrescar para resaltar
+                    }
+                }
+            });
+            if (radio) {
+                radio.addEventListener('change', () => {
+                    if (radio.checked) {
+                        userSelections[currentIndex] = idx;
+                        updateStats();
+                        renderCurrentQuestion();
+                    }
+                });
+            }
+        });
+        updateStats();
+    }
+
+    function computeResults() {
+        let correctCount = 0;
+        const details = [];
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            const userIdx = userSelections[i];
+            const isCorrect = (userIdx === q.correctIndex);
+            if (isCorrect) correctCount++;
+            const userText = (userIdx !== -1) ? q.shuffledOptions[userIdx] : "Sin responder";
+            const correctText = q.shuffledOptions[q.correctIndex];
+            details.push({ text: q.text, userText, correctText, isCorrect });
+        }
+        return { correctCount, total: N, percent: Math.round((correctCount/N)*100), details };
+    }
+
+    function showCorrection() {
+        if (!quizActive) return;
+        const pwd = prompt("🔐 Ingrese la contraseña para la corrección:");
+        if (pwd === "Tecno2026") {
+            // Salir de pantalla completa
+            if (document.fullscreenElement) document.exitFullscreen();
+            const { correctCount, total, percent, details } = computeResults();
+            let detailHtml = '';
+            details.forEach((d, idx) => {
+                const icon = d.isCorrect ? '✅' : '❌';
+                detailHtml += `<div class="result-item"><span>${icon}</span><span><strong>Pregunta ${idx+1}:</strong> Tu respuesta: "${d.userText}"<br>👉 Correcta: "${d.correctText}"</span></div>`;
+            });
+            resultsPanel.innerHTML = `
+                <h3>📊 Evaluación Final</h3>
+                <div class="result-summary">🎯 Aciertos: ${correctCount} / ${total} (${percent}%)</div>
+                <div class="result-detail">${detailHtml}</div>
+                <button id="closeResultsBtn" class="btn btn-secondary" style="margin-top:12px;">✖ Cerrar</button>
+            `;
+            resultsPanel.style.display = 'block';
+            newTestBtn.style.display = 'inline-flex';
+            document.getElementById('closeResultsBtn')?.addEventListener('click', () => resultsPanel.style.display = 'none');
+            quizActive = false; // evaluación terminada
+        } else {
+            alert("❌ Solicita la corrección a tu profesor.");
+        }
+    }
+
+    function startFullscreenAndQuiz() {
+        const elem = document.documentElement;
+        elem.requestFullscreen().catch(err => console.warn("Fullscreen no soportado"));
+        const freshTest = generateRandomTest();
+        resetQuizState(freshTest);
+        welcomeDiv.style.display = 'none';
+        quizDiv.style.display = 'flex';
+        quizActive = true;
+        fullscreenActive = true;
+        resultsPanel.style.display = 'none';
+        newTestBtn.style.display = 'none';
+        updateStats();
+    }
+
+    function newTest() {
+        if (!quizActive && !document.fullscreenElement) {
+            // Reiniciar completamente: mostrar bienvenida
+            welcomeDiv.style.display = 'flex';
+            quizDiv.style.display = 'none';
+            resultsPanel.style.display = 'none';
+            quizActive = false;
+            newTestBtn.style.display = 'none';
+            currentQuestions = [];
+            userSelections = [];
+        } else {
+            alert("Finaliza la corrección actual y cierra resultados antes de nueva prueba.");
+        }
+    }
+
+    // Eventos
+    startBtn.addEventListener('click', startFullscreenAndQuiz);
+    prevBtn.addEventListener('click', () => { if (quizActive && currentIndex > 0) { currentIndex--; renderCurrentQuestion(); } else if(quizActive) alert("Primera pregunta"); });
+    nextBtn.addEventListener('click', () => { if (quizActive && currentIndex < N-1) { currentIndex++; renderCurrentQuestion(); } else if(quizActive && currentIndex === N-1) alert("Última pregunta. Presiona 'Corrección' para finalizar."); });
+    correctionBtn.addEventListener('click', showCorrection);
+    newTestBtn.addEventListener('click', () => { if (!quizActive) { newTest(); } else { alert("La evaluación ya está activa. Finaliza con corrección primero."); } });
+
+    // Seguridad extra adicional
+    blockInspection();
+    document.body.style.touchAction = 'pan-y'; // evita refresco táctil
+    window.addEventListener('load', () => { welcomeDiv.style.display = 'flex'; quizDiv.style.display = 'none'; });
+</script>
+</body>
+</html>
